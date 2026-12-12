@@ -1,0 +1,34 @@
+name: Regression Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JS syntax
+        run: npm run check:syntax
+
+      - name: Validate zh-TW dictionaries & Taiwan IT terminology
+        run: npm run check:dicts
+
+      - name: Run regression tests
+        run: npm test

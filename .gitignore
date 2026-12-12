@@ -1,0 +1,8 @@
+node_modules/
+dist_release/
+.update_staging/
+.backup_prev/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

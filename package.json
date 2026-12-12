@@ -1,0 +1,17 @@
+{
+  "name": "antigravity-zh-tw",
+  "version": "2.40.0_001",
+  "description": "Antigravity 2.x 臺灣繁體中文（zh-TW）在地化套件 — 支援 Antigravity 2.40.0+",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mathisart/antigravity-zh-tw"
+  },
+  "scripts": {
+    "check:syntax": "node scripts/check_syntax.js",
+    "check:dicts": "node scripts/check_dicts.js",
+    "test": "node --test tests/*.test.cjs",
+    "build:release": "node scripts/build_release_bundle.js"
+  }
+}
