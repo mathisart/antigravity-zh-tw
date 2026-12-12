@@ -16,12 +16,8 @@ const path = require('node:path');
 const os = require('node:os');
 const child_process = require('node:child_process');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
-const { readAsarLayout } = require(path.join(REPO_ROOT, 'src', 'asar_patcher'));
-const { buildModifierMap, readPackVersion } = require(path.join(REPO_ROOT, 'localization_engine'));
-
 function parseArgs(argv) {
-    const opts = { installDir: '', asarPath: '', useLive: false };
+    const opts = { installDir: '', asarPath: '', repoRoot: '', useLive: false };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === '--use-live') opts.useLive = true;
@@ -29,9 +25,37 @@ function parseArgs(argv) {
         else if (arg.startsWith('--install-dir=')) opts.installDir = arg.slice('--install-dir='.length);
         else if (arg === '--asar' && argv[i + 1]) opts.asarPath = argv[++i];
         else if (arg.startsWith('--asar=')) opts.asarPath = arg.slice('--asar='.length);
+        else if (arg === '--repo-root' && argv[i + 1]) opts.repoRoot = argv[++i];
+        else if (arg.startsWith('--repo-root=')) opts.repoRoot = arg.slice('--repo-root='.length);
     }
     return opts;
 }
+
+function resolveRepoRoot(explicitRoot) {
+    const candidates = [
+        explicitRoot,
+        process.env.ANTIGRAVITY_ZHTW_REPO,
+        path.resolve(__dirname, '..', '..', '..', '..'),
+        process.cwd(),
+        path.join(process.cwd(), 'antigravity-zh-tw'),
+        'D:\\AI-Project\\antigravity-test\\antigravity-zh-tw'
+    ].filter(Boolean);
+    for (const dir of candidates) {
+        const resolved = path.resolve(dir);
+        if (
+            fs.existsSync(path.join(resolved, 'localization_engine.js')) &&
+            fs.existsSync(path.join(resolved, 'src', 'asar_patcher.js'))
+        ) {
+            return resolved;
+        }
+    }
+    throw new Error('找不到 antigravity-zh-tw 專案目錄，請加上 --repo-root "<專案路徑>"。');
+}
+
+const CLI_OPTS = parseArgs(process.argv.slice(2));
+const REPO_ROOT = resolveRepoRoot(CLI_OPTS.repoRoot);
+const { readAsarLayout } = require(path.join(REPO_ROOT, 'src', 'asar_patcher'));
+const { buildModifierMap, readPackVersion } = require(path.join(REPO_ROOT, 'localization_engine'));
 
 function getCandidateDirs(manualDir) {
     const dirs = [];
@@ -112,11 +136,12 @@ function inspectDictionaries() {
 }
 
 function main() {
-    const opts = parseArgs(process.argv.slice(2));
+    const opts = CLI_OPTS;
     const packVersion = readPackVersion() || '0.0.0';
     const { asarPath, isBackup } = resolveTargetAsar(opts);
 
     console.log('====== Antigravity 新版相容性稽核報告 (唯讀 Dry-Run) ======');
+    console.log(`專案目錄: ${REPO_ROOT}`);
     console.log(`稽核檔案: ${asarPath} (${isBackup ? '官方原版備份 .bak' : '使用中 app.asar'})`);
 
     const layout = readAsarLayout(asarPath);

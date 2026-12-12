@@ -12,15 +12,22 @@ description: >-
 
 Follow this runbook whenever a new Antigravity version is released or new untranslated UI strings appear.
 
+## Step 0 — Locate Repository Root
+
+If the current workspace is not already the `antigravity-zh-tw` repository root (a folder containing `localization_engine.js`, `dicts/`, and `src/`):
+- Check `./antigravity-zh-tw` or `D:\AI-Project\antigravity-test\antigravity-zh-tw` (or ask the user where their clone is located).
+- Run all `npm` and `git` commands inside that repository root.
+
 ## Step 1 — Audit Local Antigravity `app.asar` (Read-Only Dry Run)
 
-Run the bundled compatibility audit script against the locally installed Antigravity:
+Run the bundled compatibility audit script ([audit_asar.js](./scripts/audit_asar.js)) against the locally installed Antigravity:
 
 ```bash
 node .agents/skills/upgrade-antigravity-zh-tw/scripts/audit_asar.js
 ```
 
 Optional flags:
+- `--repo-root "<path>"`: specify the `antigravity-zh-tw` repository directory (when invoked from global skills).
 - `--install-dir "<path>"`: specify a custom Antigravity install directory.
 - `--asar "<path>"`: inspect a specific `app.asar` or `app.asar.bak` directly.
 - `--use-live`: force reading live `app.asar` even if `app.asar.bak` exists.
